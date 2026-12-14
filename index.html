@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0F13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>卧室 · 游戏场景</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E1116'/%3E%3Cpath d='M6 22V13h20v9M6 22h20M10 13V9h5v4' fill='none' stroke='%23F5A524' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+--ink:#0C0F13;
+--line:rgba(200,210,222,.14);
+--line-soft:rgba(200,210,222,.07);
+--text:#D8DEE6;
+--muted:#8792A0;
+--amber:#F5A524;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+background:var(--ink);color:var(--text);
+font-family:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased;overflow:hidden;
+-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;
+overscroll-behavior:none;
+}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;display:grid;grid-template-columns:1fr 274px}
+#stage{
+position:relative;overflow:hidden;
+background:radial-gradient(120% 92% at 50% 22%, #1A2028 0%, #12171D 50%, #0A0D11 100%);
+}
+#stage::before{
+content:"";position:absolute;inset:0;pointer-events:none;
+background-image:
+linear-gradient(rgba(200,210,222,.045) 1px, transparent 1px),
+linear-gradient(90deg, rgba(200,210,222,.045) 1px, transparent 1px);
+background-size:56px 56px;
+-webkit-mask-image:radial-gradient(64% 58% at 50% 62%, #000 0%, transparent 76%);
+mask-image:radial-gradient(64% 58% at 50% 62%, #000 0%, transparent 76%);
+}
+#c{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#c.dragging{cursor:grabbing}
+.controls{
+position:absolute;left:0;right:0;bottom:0;
+padding:16px 20px 18px;
+display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+background:linear-gradient(to top, rgba(8,10,13,.88), rgba(8,10,13,0));
+z-index:3;
+}
+.btn{
+appearance:none;border:1px solid var(--line);background:rgba(20,25,31,.74);
+color:var(--text);font:inherit;font-size:12.5px;letter-spacing:.06em;
+padding:0 13px;height:34px;min-width:44px;border-radius:2px;cursor:pointer;
+transition:border-color .16s,color .16s,background .16s;
+}
+.btn:hover{border-color:rgba(245,165,36,.55);color:#fff}
+.btn[aria-pressed="true"]{border-color:var(--amber);color:#120E06;background:var(--amber);font-weight:600}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.hint{
+margin-left:auto;font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;
+font-size:11px;letter-spacing:.12em;color:var(--muted);transition:opacity .5s;
+}
+.hint.fade{opacity:0}
+#panel{
+background:#101419;border-left:1px solid var(--line);
+padding:26px 22px 22px;display:flex;flex-direction:column;
+overflow-y:auto;z-index:4;
+}
+.panelHead{display:flex;flex-direction:column}
+.panelBody{display:flex;flex-direction:column;flex:1;min-height:0}
+.chev{display:none}
+.kicker{
+font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;
+font-size:10px;letter-spacing:.24em;color:var(--amber);margin:0 0 14px;
+}
+h1{margin:0;font-size:31px;line-height:1.06;font-weight:600;letter-spacing:.02em}
+.roman{
+margin:7px 0 0;
+font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;
+font-size:10px;letter-spacing:.2em;color:var(--muted);
+}
+.rule{height:1px;background:var(--line);margin:20px 0}
+.spec{display:flex;flex-direction:column;gap:13px;margin:0}
+.spec div{display:flex;flex-direction:column;gap:3px}
+.spec dt{font-size:10.5px;letter-spacing:.16em;color:var(--muted)}
+.spec dd{margin:0;font-size:13.5px}
+.legend{display:flex;flex-direction:column;gap:9px;margin:0;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:9px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.note{
+margin-top:auto;padding-top:18px;font-size:11.5px;line-height:1.65;
+color:var(--muted);border-top:1px solid var(--line-soft);
+}
+.note b{color:var(--text);font-weight:600}
+#fallback{
+position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+padding:28px;text-align:center;z-index:6;background:rgba(10,13,17,.94);
+}
+#fallback[hidden]{display:none !important}
+#fallback p{max-width:34ch;font-size:13.5px;line-height:1.8;color:var(--muted);margin:0}
+#fallback b{display:block;color:var(--text);font-size:15px;margin-bottom:10px}
+@media (max-width: 760px){
+#app{grid-template-columns:1fr;grid-template-rows:1fr auto}
+#panel{
+border-left:0;border-top:1px solid var(--line);
+padding:0;max-height:none;overflow:visible;
+}
+.panelHead{
+flex-direction:row;align-items:center;gap:10px;
+padding:13px 16px;cursor:pointer;
+}
+.panelHead .kicker{margin:0;font-size:9.5px}
+.panelHead h1{font-size:17px;line-height:1;font-weight:600}
+.chev{display:inline-block;margin-left:auto;font-size:10px;color:var(--muted);transition:transform .22s}
+#panel.open .chev{transform:rotate(180deg)}
+.panelBody{display:none;padding:0 16px 16px;max-height:46vh;overflow-y:auto}
+#panel.open .panelBody{display:flex}
+.roman{margin:0 0 10px}
+.rule{margin:12px 0}
+.spec{flex-direction:row;flex-wrap:wrap;gap:10px 20px}
+.spec dt{font-size:9.5px;letter-spacing:.12em}
+.spec dd{font-size:12px}
+.legend{flex-direction:row;flex-wrap:wrap;gap:8px 16px;font-size:11.5px}
+.note{display:none}
+.controls{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:6px}
+.btn{height:40px;font-size:12px;padding:0 12px;flex:1 1 0;min-width:0}
+.sep{display:none}
+.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+<canvas id="c"></canvas>
+<div class="controls" role="group" aria-label="场景控制">
+<button class="btn" id="vDoll" aria-pressed="true">沙盘</button>
+<button class="btn" id="vInside" aria-pressed="false">室内</button>
+<span class="sep" aria-hidden="true"></span>
+<button class="btn" id="vNight" aria-pressed="false">夜间</button>
+<button class="btn" id="vTac" aria-pressed="false">战术层</button>
+<span class="hint" id="hint">拖拽旋转 · 滚轮缩放</span>
+</div>
+<div id="fallback" hidden>
+<p><b>3D 引擎没加载出来</b>本页需要联网从 jsDelivr 取一次 three.js。请确认网络可用后刷新。</p>
+</div>
+</div>
+<aside id="panel">
+<div class="panelHead" id="panelHead" role="button" tabindex="0" aria-expanded="false" aria-controls="panelBody">
+<p class="kicker">SCENE-01</p>
+<h1>卧室</h1>
+<span class="chev" aria-hidden="true">▲</span>
+</div>
+<div class="panelBody" id="panelBody">
+<p class="roman">BEDROOM · 12.4 M²</p>
+<div class="rule"></div>
+<dl class="spec">
+<div><dt>尺度</dt><dd>4.6 × 4.4 m · 层高 2.6 m</dd></div>
+<div><dt>掩体</dt><dd>单人床 · 书桌 · 衣柜</dd></div>
+<div><dt>入口</dt><dd>后墙单门，正对书桌</dd></div>
+<div><dt>在场</dt><dd>罗存包 · 起始点，朝向门口</dd></div>
+<div><dt>对峙</dt><dd>文敬翔 · 刚推门进来</dd></div>
+<div><dt>光位</dt><dd>顶灯 · 台灯 · 显示器</dd></div>
+</dl>
+<div class="rule"></div>
+<div class="legend">
+<div><span class="dot" style="background:#F5A524"></span>掩体点位</div>
+<div><span class="dot" style="background:#2FD3C4"></span>玩家起始点</div>
+<div><span class="dot" style="background:#D9483B"></span>敌方入口</div>
+</div>
+<p class="note">
+<b>为什么是这间房</b><br>
+三件家具把房间切成了两条通道：床沿到书桌的窄缝，和床尾的开阔面。夜里关灯后只剩台灯和屏幕两块光源，谁站在光里谁先被发现。
+</p>
+</div>
+</aside>
+</div>
+<script src="https://fastly.jsdelivr.net/npm/three@0.152.2/build/three.min.js" onerror="if(!window.THREE){document.getElementById('fallback').hidden=false;}"></script>
+<script src="scene.js"></script>
+</body>
+</html>
